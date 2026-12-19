@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+/*
+  Design tokens from DESIGN.md §2 (plus the fixed layout widths from §3/§4).
+  Tailwind's default colors, fonts, type scale, radii and shadows are reset,
+  so only these values exist as utilities.
+*/
+@theme static {
+  --color-*: initial;
+  --color-sand: #ece5d5;
+  --color-sand-deep: #e3dac5;
+  --color-ink: #26261c;
+  --color-ink-2: #45453a;
+  --color-muted: #5f5f4f;
+  --color-rule: #d3cab5;
+  --color-olive: #56663a;
+  --color-olive-soft: #9aa57c;
+  --color-highlight: #dce0c9;
+  --color-badge-ink: #3e4a26;
+
+  /* Type roles (DESIGN.md §2 "Type"). "normal" line-height where the spec gives none. */
+  --text-*: initial;
+  --text-name: 52px;
+  --text-name--line-height: 1.02;
+  --text-name--letter-spacing: -0.01em;
+  /* 48px; shrinks below ~436px wide so a one-word title like "jimmysimulation" fits a phone. */
+  --text-case-title: clamp(36px, 11vw, 48px);
+  --text-case-title--line-height: 1.05;
+  --text-section: 32px;
+  --text-section--line-height: normal;
+  --text-lede: 30px;
+  --text-lede--line-height: 1.35;
+  --text-subhead: 26px;
+  --text-subhead--line-height: normal;
+  --text-case-lede: 22px;
+  --text-case-lede--line-height: 1.45;
+  --text-title: 18px;
+  --text-title--line-height: normal;
+  --text-intro: 16px;
+  --text-intro--line-height: 1.6;
+  --text-index: 16px;
+  --text-index--line-height: 1.5;
+  --text-step: 16px;
+  --text-step--line-height: normal;
+  --text-body: 15.5px;
+  --text-body--line-height: 1.6;
+  --text-note: 15px;
+  --text-note--line-height: 1.5;
+  --text-nav: 15px;
+  --text-nav--line-height: normal;
+  --text-meta: 15px;
+  --text-meta--line-height: normal;
+  --text-desc: 14.5px;
+  --text-desc--line-height: 1.55;
+  --text-sub: 14px;
+  --text-sub--line-height: normal;
+  --text-small: 13px;
+  --text-small--line-height: normal;
+  --text-tag: 12px;
+  --text-tag--line-height: normal;
+
+  /* Shape: 14px for thumbnails, tags and badges. Nothing else is rounded. */
+  --radius-*: initial;
+  --radius-soft: 14px;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+
+  /* Widths */
+  --container-page: 1200px;
+  --container-content: 780px;
+  --container-sidebar: 340px;
+  --container-sidebar-min: 280px;
+  --container-main-min: 520px;
+  --container-lede: 640px;
+  --container-case-lede: 620px;
+  --container-index-key: 120px;
+  --container-index-value: 280px;
+
+  /* Spacing */
+  --spacing-gutter: 72px;
+  --spacing-page-x: clamp(22px, 4vw, 48px);
+  --spacing-page-top: clamp(32px, 5vw, 56px);
+  --spacing-main-top: clamp(24px, 5vw, 56px);
+}
+
+/* next/font sets these variables on <html>; "inline" resolves them per element. */
+@theme inline {
+  --font-*: initial;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-sand);
+    color: var(--color-ink);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    line-height: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* DESIGN.md §5: links */
+  a {
+    color: var(--color-olive);
+    text-decoration: none;
+    transition: color 150ms;
+  }
+
+  a:hover {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  a:focus-visible {
+    outline: 2px solid var(--color-olive);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    a {
+      transition: none;
+    }
+  }
+}

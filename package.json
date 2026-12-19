@@ -1,26 +1,20 @@
 {
-  "name": "chetan-prod",
-  "version": "0.1.0",
+  "name": "chetan-portfolio",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
-    "paint": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scene/build.ts",
-    "predev": "npm run paint",
-    "dev": "next dev",
-    "prebuild": "npm run paint",
-    "build": "next build",
-    "start": "next start"
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
-    "gray-matter": "^4.0.3",
     "next": "16.4.6",
-    "next-mdx-remote": "^6.0.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@fontsource/inter": "^5.3.0",
-    "@fontsource/jetbrains-mono": "^5.3.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22",
     "@types/react": "^19",

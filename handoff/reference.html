@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chetan gorantla · reference implementation</title>
+<!--
+  Reference implementation of DESIGN.md ("sand and olive").
+  Plain HTML/CSS/JS, no build step. Open in a browser.
+  Routing here uses #hashes so it works from a file; the real site uses real routes (see DESIGN.md §1).
+  Content below mirrors content.ts exactly.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&family=DM+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sand: #ECE5D5; --sand-deep: #E3DAC5;
+    --ink: #26261C; --ink-2: #45453A; --muted: #5F5F4F;
+    --rule: #D3CAB5; --olive: #56663A; --olive-soft: #9AA57C;
+    --highlight: #DCE0C9; --badge-ink: #3E4A26;
+    --serif: "Fraunces", Georgia, serif;
+    --sans: "DM Sans", system-ui, sans-serif;
+    --mono: "DM Mono", ui-monospace, monospace;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--sand); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--olive); text-decoration: none; transition: color .15s; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; border-radius: 2px; }
+  @media (prefers-reduced-motion: reduce) { a { transition: none; } }
+
+  /* ---------- layout ---------- */
+  .page { max-width: 1200px; margin: 0 auto; padding: 0 clamp(22px, 4vw, 48px); display: flex; flex-wrap: wrap; column-gap: 72px; }
+  .main { flex: 999 1 520px; min-width: 0; max-width: 780px; padding: clamp(24px, 5vw, 56px) 0 64px; }
+
+  /* ---------- 4.1 sidebar ---------- */
+  .sidebar { flex: 1 1 280px; max-width: 340px; padding: clamp(32px, 5vw, 56px) 0 24px; display: flex; flex-direction: column; gap: 26px; }
+  .sidebar h1 { margin: 0; font: 300 52px/1.02 var(--serif); letter-spacing: -.01em; }
+  .sidebar .intro { margin: 0; font: 400 16px/1.6 var(--sans); color: var(--ink-2); }
+  .nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav a { display: flex; align-items: center; gap: 10px; min-height: 40px; font: 400 15px var(--mono); color: var(--muted); }
+  .nav a::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--olive); }
+  .nav a[aria-current="page"] { color: var(--ink); }
+  .nav a[aria-current="page"]::before { background: var(--olive); }
+  .ext { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 400 14px var(--mono); }
+
+  /* ---------- 4.2 section header ---------- */
+  .section-title { margin: 0; font: 300 32px var(--serif); }
+  .section-title .count { font: 400 15px var(--mono); color: var(--muted); }
+  .section-note { margin: 8px 0 20px; font: 400 15px/1.5 var(--sans); color: var(--muted); }
+
+  /* ---------- 4.4 highlight ---------- */
+  .hl { font-weight: 500; color: var(--ink); background: var(--highlight); padding: 0 3px; }
+
+  /* ---------- 4.6 tag + badge ---------- */
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font: 400 12px var(--mono); color: var(--ink-2); border: 1px solid var(--rule); border-radius: var(--radius); padding: 3px 10px; }
+  .badge { align-self: flex-start; font: 400 12px var(--mono); color: var(--badge-ink); background: var(--highlight); border-radius: var(--radius); padding: 3px 10px; }
+
+  /* ---------- 4.3 entry row ---------- */
+  .entry { display: flex; flex-direction: column; gap: 6px; padding: 20px 0; border-top: 1px solid var(--rule); }
+  .entry-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; align-items: baseline; }
+  .entry h3 { margin: 0; font: 500 18px var(--sans); }
+  .date { font: 400 13px var(--mono); color: var(--muted); }
+  .entry .sub { font: 400 14px var(--sans); color: var(--muted); }
+  .entry .summary { margin: 4px 0 0; font: 400 15.5px/1.6 var(--sans); color: var(--ink-2); }
+  .entry-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding-top: 6px; }
+  .link-sm { font: 400 13px var(--mono); }
+
+  /* ---------- 4.5 project card ---------- */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 28px 24px; }
+  .card { display: flex; flex-direction: column; gap: 10px; }
+  .thumb { display: block; height: 128px; border-radius: var(--radius); border: 1px solid var(--rule); background-color: var(--sand-deep); }
+  .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .card h3 { margin: 0; font: 500 18px var(--sans); }
+  .card .desc { margin: 0; font: 400 14.5px/1.55 var(--sans); color: var(--ink-2); }
+  .card-links { display: flex; gap: 16px; }
+
+  /* ---------- 4.7 about index ---------- */
+  .lede { margin: 0 0 32px; font: 300 30px/1.35 var(--serif); max-width: 640px; }
+  .index-line { display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--rule); }
+  .index-line .k { flex: 0 0 120px; font: 400 13px var(--mono); color: var(--muted); }
+  .index-line .v { flex: 1 1 280px; font: 400 16px/1.5 var(--sans); }
+
+  /* ---------- 4.8 case study ---------- */
+  .case { display: flex; flex-direction: column; gap: 24px; }
+  .case h2 { margin: 0; font: 300 48px/1.05 var(--serif); }
+  .case .case-lede { margin: 0; font: 300 22px/1.45 var(--serif); color: var(--ink-2); max-width: 620px; }
+  .case .thumb { height: 150px; }
+  .meta { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 16px 0; }
+  .meta dt { font: 400 12px var(--mono); color: var(--muted); }
+  .meta dd { margin: 4px 0 0; font: 400 15px var(--sans); }
+  .case h3 { margin: 0 0 8px; font: 300 26px var(--serif); }
+  .step { display: flex; gap: 18px; padding: 14px 0; border-top: 1px solid var(--rule); }
+  .step .n { flex: none; width: 28px; font: 400 13px var(--mono); color: var(--olive); }
+  .step .t { font: 500 16px var(--sans); }
+  .step .b { font: 400 14.5px/1.55 var(--sans); color: var(--ink-2); margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <aside class="sidebar">
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M4 40A36 36 0 0 1 40 4" fill="none" stroke="#56663A" stroke-width="1.5"/><path d="M16 40A24 24 0 0 1 40 16" fill="none" stroke="#56663A" stroke-width="1.5"/><circle cx="40" cy="40" r="3" fill="#56663A"/></svg>
+    <h1>chetan<br>gorantla</h1>
+    <p class="intro" id="intro"></p>
+    <nav class="nav" aria-label="Sections" id="nav"></nav>
+    <div class="ext" id="ext"></div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+// ---- content: mirrors content.ts ----
+const site = {
+  intro: "backend and distributed systems engineer. cs at ut austin, class of 2028. engineering chair at texas convergent.",
+  links: [["github","https://github.com/ChetanGorantla"],["linkedin","https://linkedin.com/in/chetangorantla"],["email","mailto:chetangorantla7@gmail.com"]],
+  nav: [["about","/"],["experience","/experience"],["texas convergent","/convergent"],["projects","/projects"]]
+};
+const about = {
+  lede: "i build backends and data systems, and i teach other engineers how to design them.",
+  index: [
+    ["industry","software engineering intern at capital one and jpmorgan chase","/experience","experience"],
+    ["leading","engineering chair, texas convergent · teaching 100+ engineers","/convergent","convergent"],
+    ["building","tech lead on a family dollar engagement, working with their cio","/convergent","convergent"],
+    ["hackathons","4 wins, including best use of gemini out of 200+ teams","/projects","projects"],
+    ["stack","go, java, python, typescript · aws, gcp · postgres, cassandra, kafka"],
+    ["off the clock","guitar covers, greek mythology, creative writing, training for a half-marathon"]
+  ]
+};
+const experience = { title: "experience", note: "industry software engineering internships.", entries: [
+  { title:"capital one", when:"jun – aug 2026", sub:"software engineering intern · card tech platform",
+    summary:"built a self-service release workflow and go/dynamodb apis, so engineers no longer edit production data by hand. release time per change went from [[3 hrs to 6 min]], and 15 engineers now use it.",
+    tags:["go","node.js","aws lambda","dynamodb"], caseStudy:false },
+  { title:"jpmorgan chase", when:"jun – aug 2023", sub:"software engineering intern · full-stack platform",
+    summary:"remodeled cassandra tables around the queries the app actually runs, for [[2× read throughput]] on 10m records. moved 100+ gb of legacy data to s3 with a resumable java pipeline.",
+    tags:["java","cassandra","s3","parquet"], caseStudy:false }
+]};
+const convergent = { title: "texas convergent", note: "ut austin’s largest tech org. i run engineering education and lead teams building for real companies.", entries: [
+  { title:"engineering chair", when:"jun 2026 – now", sub:"texas convergent",
+    summary:"teach system design and cloud architecture to [[100+ engineers]] across five workshops a semester. launched the member portal (700+ applicants) and a rotating-qr check-in that ended check-in fraud.",
+    tags:["system design","next.js","supabase"], caseStudy:false },
+  { title:"tech lead · family dollar", when:"sept 2026 – now", sub:"client project through convergent",
+    summary:"leading two projects with family dollar’s cio: out-of-stock shelf detection and pinpad skimmer detection. time to identify a skimmer went from [[~3 days to ~7 hrs]].",
+    tags:["python","gcp","computer vision","gemini"], caseStudy:false },
+  { title:"software engineer · adtalk", when:"sept – dec 2025", sub:"client project through convergent",
+    summary:"real-time cloud run backend that links an in-store purchase to the ad that drove it, within a [[2-minute match window]], using speech, point-of-sale and video data.",
+    tags:["python","gcp","yolov8","opencv"], caseStudy:false }
+]};
+const projects = { title: "projects", note: "things i built on my own and at hackathons. [[4 hackathon wins]] so far.", items: [
+  { slug:"ontology", name:"ontology", when:"apr 2026", desc:"knowledge graph from a team’s pdfs, github and slack, with answers whose citations are checked.", badge:"winner · best use of gemini", tags:["next.js","pgvector","gemini"], code:"https://github.com/ChetanGorantla/Ontology", caseStudy:true, ring:{pos:"30% 40%",gap:14} },
+  { slug:"jimmysimulation", name:"jimmysimulation", when:"may 2026", desc:"evacuation simulator where llama 3.1 picks routes; monte carlo runs across kafka workers at 100× gpu throughput.", badge:"nvidia hackathon", tags:["llama 3.1","kafka","python"], code:"https://github.com/ChetanGorantla/jimmysimulation", caseStudy:false, ring:{pos:"70% 60%",gap:10} },
+  { slug:"detectfx", name:"detectfx", when:"jul 2025", desc:"hears which of 13 guitar effects are on a recording and rebuilds the tone with dsp.", badge:"solo project", tags:["python","numpy/scipy","ml"], code:"https://github.com/ChetanGorantla/DetectFX", caseStudy:false, ring:{pos:"45% 70%",gap:18} }
+]};
+const caseStudies = { ontology: {
+  badge:"winner · best use of gemini · 200+ teams", title:"ontology",
+  lede:"turns a team’s pdfs, github and slack into one knowledge graph, then answers questions with citations it checks against the source.",
+  meta:[["when","apr 2026"],["event","ut austin hackathon"],["my role","[what you owned]"],["stack","next.js · typescript · pgvector · gemini"]],
+  steps:[["ingest","pulls documents from pdfs, github repositories and slack channels."],["index","stores embeddings in postgres with pgvector and links related entities into a graph."],["answer","gemini answers questions using the most relevant nodes as context."],["validate","every citation is checked against its source before the answer is shown."]],
+  links:[["watch the demo","https://www.loom.com/share/41fcd99e36da4e43b8a09dbc31d63298"],["code","https://github.com/ChetanGorantla/Ontology"]],
+  ring:{pos:"22% 70%",gap:14}
+}};
+
+// ---- helpers ----
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const hl = s => esc(s).replace(/\[\[(.+?)\]\]/g, '<strong class="hl">$1</strong>');           // 4.4
+const href = path => "#" + path;
+const ring = r => `background-image: repeating-radial-gradient(circle at ${r.pos}, var(--olive-soft) 0 1px, transparent 1px ${r.gap}px)`;
+const tags = ts => `<div class="tags">${ts.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>`; // 4.6
+
+// ---- components ----
+const SectionHeader = (title, count, note) =>
+  `<h2 class="section-title">${esc(title)} <span class="count">[${count}]</span></h2><p class="section-note">${hl(note)}</p>`;
+
+const EntryRow = e => `
+  <article class="entry">
+    <div class="entry-head"><h3>${esc(e.title)}</h3><span class="date">${esc(e.when)}</span></div>
+    <span class="sub">${esc(e.sub)}</span>
+    <p class="summary">${hl(e.summary)}</p>
+    <div class="entry-foot">${tags(e.tags)}${e.caseStudy ? `<a class="link-sm" href="#">case study →</a>` : ""}</div>
+  </article>`;
+
+const ProjectCard = p => {
+  const cs = p.caseStudy ? href("/projects/" + p.slug) : null;
+  const thumb = cs ? `<a class="thumb" href="${cs}" aria-label="${esc(p.name)} case study" style="${ring(p.ring)}"></a>`
+                   : `<div class="thumb" aria-hidden="true" style="${ring(p.ring)}"></div>`;
+  return `
+  <article class="card">
+    ${thumb}
+    <div class="card-head"><h3>${esc(p.name)}</h3><span class="date">${esc(p.when)}</span></div>
+    <p class="desc">${esc(p.desc)}</p>
+    <span class="badge">${esc(p.badge)}</span>
+    ${tags(p.tags)}
+    <div class="card-links link-sm">${cs ? `<a href="${cs}">case study →</a>` : ""}${p.code ? `<a href="${p.code}">code ↗</a>` : ""}</div>
+  </article>`;
+};
+
+// ---- pages ----
+const pages = {
+  "/": () => `<p class="lede">${esc(about.lede)}</p>` + about.index.map(([k, v, h, l]) =>
+      `<div class="index-line"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span>${h ? `<a class="link-sm" href="${href(h)}">${esc(l)} →</a>` : ""}</div>`).join(""),
+  "/experience": () => SectionHeader(experience.title, experience.entries.length, experience.note) + experience.entries.map(EntryRow).join(""),
+  "/convergent": () => SectionHeader(convergent.title, convergent.entries.length, convergent.note) + convergent.entries.map(EntryRow).join(""),
+  "/projects": () => SectionHeader(projects.title, projects.items.length, projects.note) + `<div class="cards">${projects.items.map(ProjectCard).join("")}</div>`,
+};
+const CaseStudy = c => `
+  <article class="case">
+    <a class="link-sm" href="${href("/projects")}">← projects</a>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <span class="badge">${esc(c.badge)}</span>
+      <h2>${esc(c.title)}</h2>
+      <p class="case-lede">${esc(c.lede)}</p>
+    </div>
+    <div class="thumb" aria-hidden="true" style="${ring(c.ring)}"></div>
+    <dl class="meta">${c.meta.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+    <div><h3>how it works</h3>${c.steps.map(([t, b], i) => `<div class="step"><span class="n">0${i + 1}</span><div><div class="t">${esc(t)}</div><div class="b">${esc(b)}</div></div></div>`).join("")}</div>
+    <div class="card-links" style="font:400 14px var(--mono)">${c.links.map(([l, h]) => `<a href="${h}">${esc(l)} ↗</a>`).join("")}</div>
+  </article>`;
+
+// ---- router + sidebar ----
+function render() {
+  const path = location.hash.replace(/^#/, "") || "/";
+  const caseMatch = path.match(/^\/projects\/([\w-]+)$/);
+  const current = caseMatch ? "/projects" : path;
+  document.getElementById("intro").textContent = site.intro;
+  document.getElementById("nav").innerHTML = site.nav.map(([label, p]) =>
+    `<a href="${href(p)}"${p === current ? ' aria-current="page"' : ""}>${esc(label)}</a>`).join("");
+  document.getElementById("ext").innerHTML = site.links.map(([l, h]) => `<a href="${h}">${l} ↗</a>`).join("");
+  const main = document.getElementById("main");
+  if (caseMatch && caseStudies[caseMatch[1]]) main.innerHTML = CaseStudy(caseStudies[caseMatch[1]]);
+  else main.innerHTML = (pages[path] || pages["/"])();
+  const label = (site.nav.find(([, p]) => p === current) || ["about"])[0];
+  document.title = "chetan gorantla · " + (caseMatch ? caseMatch[1] : label);
+  window.scrollTo(0, 0);
+}
+addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>
