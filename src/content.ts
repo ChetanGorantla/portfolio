@@ -17,6 +17,8 @@ export type Entry = {
   caseStudy?: boolean;   // true once a case study page exists
 };
 
+export type Level = "beginner" | "intermediate" | "advanced";
+
 export type Project = {
   slug: string;
   name: string;
@@ -27,6 +29,7 @@ export type Project = {
   code?: string;
   demo?: string;
   caseStudy?: boolean;
+  level: Level;          // used by the filter buttons on /projects
   ring: { pos: string; gap: number }; // thumbnail texture params (DESIGN.md §4.5)
 };
 
@@ -66,6 +69,7 @@ export const ui = {
   caseStudy: "case study",
   code: "code",
   howItWorks: "how it works",
+  levelFilter: "filter projects by level",
 };
 
 // Contribution chart on the home page. Data comes from the public github profile (rebuilt daily).
@@ -163,7 +167,20 @@ export const convergent = {
 export const projects = {
   title: "projects",
   note: "things i built on my own and at hackathons. [[4 hackathon wins]] so far.",
+  levels: ["beginner", "intermediate", "advanced"] as Level[],
   items: [
+    {
+      slug: "streamcombiner",
+      name: "streamcombiner",
+      when: "dec 2026",
+      desc: "exactly-once streaming joiner for ad clicks and impressions: a deterministic c++ core over kafka, s3 and dynamodb that survives crashes without losing or double-billing a click.",
+      badge: "solo project · in progress",
+      tags: ["c++", "go", "kafka"],
+      code: "https://github.com/ChetanGorantla/StreamCombiner",
+      caseStudy: true,
+      level: "advanced",
+      ring: { pos: "85% 75%", gap: 11 },
+    },
     {
       slug: "ontology",
       name: "ontology",
@@ -174,18 +191,69 @@ export const projects = {
       code: "https://github.com/ChetanGorantla/Ontology",
       demo: "https://www.loom.com/share/41fcd99e36da4e43b8a09dbc31d63298",
       caseStudy: true,
+      level: "intermediate",
       ring: { pos: "30% 40%", gap: 14 },
     },
     {
       slug: "jimmysimulation",
       name: "jimmysimulation",
-      when: "may 2026",
+      when: "apr 2026",
       desc: "evacuation simulator where llama 3.1 picks routes; monte carlo runs across kafka workers at 100× gpu throughput.",
       badge: "nvidia hackathon",
       tags: ["llama 3.1", "kafka", "python"],
       code: "https://github.com/ChetanGorantla/jimmysimulation",
       caseStudy: true,
+      level: "advanced",
       ring: { pos: "70% 60%", gap: 10 },
+    },
+    {
+      slug: "diagrammr",
+      name: "diagrammr",
+      when: "apr 2026",
+      desc: "renders a repo’s commit dag as a canvas and draws an llm architecture diagram for any commit, sending only the git diff when an ancestor is cached.",
+      badge: "momentum hackathon",
+      tags: ["react", "node.js", "gpt-4o"],
+      code: "https://github.com/bmp0404/momentumHackathon",
+      caseStudy: true,
+      level: "intermediate",
+      ring: { pos: "55% 35%", gap: 12 },
+    },
+    {
+      slug: "stormops",
+      name: "stormops console",
+      when: "feb 2026",
+      desc: "autonomous risk analysis for power grids in severe weather anywhere: agents read live weather, retrieve the right utility protocols and issue directives to operators.",
+      badge: "texas venture group hackathon",
+      tags: ["python", "rag", "multi-agent"],
+      code: "https://github.com/ChetanGorantla/StormOps-Console",
+      caseStudy: true,
+      level: "intermediate",
+      ring: { pos: "20% 45%", gap: 15 },
+    },
+    {
+      slug: "redact",
+      name: "redact",
+      when: "jan 2026",
+      desc: "flags scam screenshots: ocr pulls out the text and llama 3.3 scores it, deployed worldwide on akash. built in a 90-minute sprint.",
+      badge: "4th place · akashml hackathon",
+      tags: ["next.js", "easyocr", "llama 3.3"],
+      code: "https://github.com/ChetanGorantla/redact",
+      caseStudy: true,
+      level: "beginner",
+      ring: { pos: "65% 20%", gap: 9 },
+    },
+    {
+      slug: "coffeechat",
+      name: "coffeechat",
+      when: "sept 2025",
+      desc: "a raw-data-to-rag pipeline on palantir foundry that turns student org websites and flyers into an essay reviser, a q&a chatbot and automatic calendar invites.",
+      badge: "3rd place · palantir hackathon",
+      tags: ["python", "palantir foundry", "next.js"],
+      code: "https://github.com/ChetanGorantla/CoffeeChat",
+      demo: "https://www.loom.com/share/3f7c6a7f54494bf59201831ee79d16d9?sid=9997db3f-31f3-42f5-b532-cdbc228d69b8",
+      caseStudy: true,
+      level: "intermediate",
+      ring: { pos: "35% 60%", gap: 16 },
     },
     {
       slug: "detectfx",
@@ -196,6 +264,7 @@ export const projects = {
       tags: ["python", "numpy/scipy", "ml"],
       code: "https://github.com/ChetanGorantla/DetectFX",
       caseStudy: true,
+      level: "beginner",
       ring: { pos: "45% 70%", gap: 18 },
     },
   ] as Project[],
@@ -204,6 +273,29 @@ export const projects = {
 // Case studies, keyed by slug. Each is served under the section that lists it
 // (/projects/<slug>, /experience/<slug>, /convergent/<slug>) once that item sets caseStudy: true.
 export const caseStudies: Record<string, CaseStudy> = {
+  streamcombiner: {
+    badge: "solo project · in progress",
+    title: "streamcombiner",
+    lede: "a fault-tolerant streaming joiner that matches ad clicks to their impressions exactly once, so advertisers pay for every valid click and never twice, even when workers crash, freeze or replay.",
+    meta: [
+      { key: "when", value: "dec 2026 – now" },
+      { key: "context", value: "solo project" },
+      { key: "crash tests", value: "200/200 replays byte-identical" },
+      { key: "stack", value: "c++ · go · kafka · s3 · dynamodb · redis" },
+    ],
+    steps: [
+      { title: "partition", body: "impressions and clicks are co-partitioned by impression id in kafka, so one shard sees everything about an impression with no coordination between workers." },
+      { title: "join", body: "a pure c++ state machine per partition merges the two streams in a fixed order (smaller event time first, impressions on ties), bills only the first valid click per impression, and evicts expired state from a fixed ring of 1-second time bins." },
+      { title: "write", body: "each batch becomes an immutable file written with an s3 conditional put. a replay that regenerates an existing file gets a 412 and is checked by etag. checkpoints store shard state and kafka offsets together." },
+      { title: "fence", body: "each partition’s owner holds a generation number in dynamodb. a frozen worker that wakes up after reassignment has its checkpoint and spend writes rejected. redis serves live per-campaign spend for budget pacing and can be rebuilt from s3." },
+    ],
+    notes: [
+      { title: "the hard part", body: "making a crash invisible. a restored worker has to produce exactly the same bytes as one that never crashed, or a replay double-bills. so the core has no wall clock, threads or i/o (a ci script enforces it), merges its two streams deterministically, and checkpoints state and offsets at the same batch boundary. a seeded simulation crashes the core 1–3 times per trial at random points and compares the output: [[200/200 trials byte-identical]]." },
+      { title: "what i learned", body: "test the tests. i planted deliberate bugs in the core, like dropping the billed flag from checkpoints, and checked that the suite caught each one. one was caught only by a unit test, because simulated traffic never produced that state, so both kinds of test stay. next: the kafka and s3 i/o layer, then chaos tests against the latency and recovery targets." },
+    ],
+    links: [{ label: "code", href: "https://github.com/ChetanGorantla/StreamCombiner" }],
+    ring: { pos: "30% 25%", gap: 11 },
+  },
   ontology: {
     badge: "winner · best use of gemini · 200+ teams",
     title: "ontology",
@@ -221,7 +313,7 @@ export const caseStudies: Record<string, CaseStudy> = {
       { title: "validate", body: "each answer cites the source chunks it came from; citations to chunks outside the workspace are dropped before it’s shown." },
     ],
     notes: [
-      { title: "the hard part", body: "the same thing, named three ways. people and projects show up across pdfs, repos and slack under slightly different names. i matched them with cosine similarity on embeddings, then merged matches with union-find, so near-duplicates linked only through a chain still become one node." },
+      { title: "the hard part", body: "duplicate information is common and wastes tokens. people and projects show up across pdfs, repos and slack under slightly different names. i matched them with cosine similarity on embeddings, then merged matches with union-find, so near-duplicates linked only through a chain still become one node." },
       { title: "what i learned", body: "agree on the seams first. we wrote specs and a schema doc before any code and stubbed the ai functions with fixed signatures, so frontend, backend and ai work ran in parallel: [[4 teammates, one weekend]]. next time i’d also check that a quoted citation actually appears in its chunk, not just that the chunk exists." },
     ],
     links: [
@@ -248,10 +340,105 @@ export const caseStudies: Record<string, CaseStudy> = {
     ],
     notes: [
       { title: "the hard part", body: "llms will route people through walls. graph-grounded guardrails check every proposed route and reject hallucinated or discontinuous ones. and 6 decisions per tick only works if inference keeps up, so gpu throughput had to go from 1× to [[100×]]." },
-      { title: "what i learned", body: "plan for the model not showing up. calls time out and small models return malformed json, so every decision has a deterministic fallback. next time i’d build the llm-off baseline first: it’s the one comparison the project exists for." },
+      { title: "what i learned", body: "plan for network partitions and rate limiting. calls time out and small models return malformed json, so every decision has a deterministic fallback. next time i’d build the llm-off baseline first: it’s the one comparison the project exists for." },
     ],
     links: [{ label: "code", href: "https://github.com/ChetanGorantla/jimmysimulation" }],
     ring: { pos: "80% 30%", gap: 10 },
+  },
+  diagrammr: {
+    badge: "momentum hackathon",
+    title: "diagrammr",
+    lede: "shows how a codebase’s architecture changed over its git history. the commit dag is an interactive canvas, and any commit can be turned into an llm-generated architecture diagram.",
+    meta: [
+      { key: "when", value: "apr 2026" },
+      { key: "event", value: "momentum hackathon" },
+      { key: "context", value: "3-person team" },
+      { key: "stack", value: "react · react flow · node.js · gpt-4o" },
+    ],
+    steps: [
+      { title: "graph", body: "the full commit dag renders as a react flow canvas, laid out with dagre. branches and merges are visible, and every commit is clickable." },
+      { title: "snapshot", body: "a detached git worktree checks out the commit without touching the working tree. entry points and configs are read first, up to a ~50k-token budget." },
+      { title: "diagram", body: "gpt-4o returns typed nodes and edges (services, databases, queues, auth). the result is cached on disk, so each commit is generated once, ever." },
+      { title: "compare", body: "pick a base and a head commit to see both diagrams side by side, with added, removed and changed components highlighted and a plain-english summary of what changed." },
+    ],
+    notes: [
+      { title: "the hard part", body: "caching state incrementally. regenerating from scratch for every commit was expensive, and it drifted: two diagrams of nearly identical code came back with different nodes, so versions didn’t line up. now a breadth-first search walks the dag from the target commit to the nearest ancestor with a cached diagram. gpt-4o gets that diagram plus only the git diff between the two commits and updates just the parts the diff touches. a full worktree generation runs only when no cached ancestor exists." },
+      { title: "what i learned", body: "a cache key is a design decision. keying diagrams by commit hash and anchoring updates to ancestors made the cache double as a consistency mechanism, not just a cost saver. next time i’d cap bfs distance, since a diff across hundreds of commits gets truncated and a fresh generation would be more accurate." },
+    ],
+    links: [{ label: "code", href: "https://github.com/bmp0404/momentumHackathon" }],
+    ring: { pos: "35% 20%", gap: 12 },
+  },
+  stormops: {
+    badge: "texas venture group hackathon",
+    title: "stormops console",
+    lede: "autonomous risk analysis for energy grids in inclement weather, anywhere in the world. it watches live weather, scores the risk to the grid, and issues directives to grid, field and comms teams, grounded in real utility protocols.",
+    meta: [
+      { key: "when", value: "feb 2026" },
+      { key: "event", value: "texas venture group hackathon" },
+      { key: "corpus", value: "329 tagged protocol chunks" },
+      { key: "stack", value: "python · fastapi · openai · next.js · google maps" },
+    ],
+    steps: [
+      { title: "detect", body: "an orchestrator pulls live forecasts and active alerts from weather apis and places them on the map with a maps api. a deterministic trigger engine maps them to an event type (heat, wind, storm or critical) and a severity level." },
+      { title: "score", body: "a deterministic risk engine scores load stress, outage likelihood, restoration difficulty, crew urgency and public safety from 0 to 100. no llm touches the numbers." },
+      { title: "retrieve", body: "a rag pipeline chunks and embeds utility protocols (nerc’s 2025 reliability assessment plus storm, heat and tornado response plans) into a vector database. gpt-4o-mini tags each chunk with event types, a minimum severity and an owning role, and near-duplicates above 0.92 cosine similarity are dropped at ingest, leaving 329 chunks. new documents upsert without a rebuild." },
+      { title: "decide", body: "grid ops, field ops and comms agents run in parallel, each with its own context window. a synchronization layer waits on all three, then an aggregator merges their recommendations into one action plan so directives don’t conflict. the map colors each region by risk." },
+    ],
+    notes: [
+      { title: "the hard part", body: "retrieval that respects the situation. similarity alone surfaced whatever sounded closest, so a heat-wave procedure could answer a tornado warning. i filter on metadata first: the chunk’s event type has to match, the scenario has to meet the chunk’s severity floor, and the role has to fit the agent. if nothing passes, the filter widens to broader event tags. only then does cosine similarity rank what’s left, and each agent gets only its own role’s snippets plus general ones." },
+      { title: "what i learned", body: "keep the llm away from the numbers. triggers and risk scores are deterministic, so every playbook traces back to values an operator can check, and the model only writes the language. next time i’d balance the corpus: 323 of the 329 chunks were tagged grid ops, so the field ops and comms agents had little written for their own roles." },
+    ],
+    links: [{ label: "code", href: "https://github.com/ChetanGorantla/StormOps-Console" }],
+    ring: { pos: "70% 75%", gap: 15 },
+  },
+  redact: {
+    badge: "4th place · akashml hackathon · 90-minute sprint",
+    title: "redact",
+    lede: "scam texts and fake invoices usually arrive as screenshots. redact reads the text out of an image and says how likely it is to be a scam, why, and what to do next.",
+    meta: [
+      { key: "when", value: "jan 2026" },
+      { key: "event", value: "akashml hackathon" },
+      { key: "time limit", value: "90 minutes" },
+      { key: "stack", value: "next.js · easyocr · llama 3.3 · akash" },
+    ],
+    steps: [
+      { title: "extract", body: "a python service runs easyocr on the uploaded screenshot to pull out its text. pasted text skips this step." },
+      { title: "infer", body: "llama 3.3 on akashml reads the text with a fixed-format prompt: scam likelihood, category (phishing, social engineering, financial, tech support), confidence, red flags and recommended actions." },
+      { title: "parse", body: "the response is parsed into structured json with scores clamped to 0–1. if the model drifts from the format, keyword heuristics set a fallback score instead of failing the request." },
+      { title: "deploy", body: "containerized and deployed on akash console with global placement, so it runs on decentralized compute worldwide." },
+    ],
+    notes: [
+      { title: "the hard part", body: "90 minutes, end to end. there was no time to train a classifier, so the prompt’s output format became the contract between the model and the app. i pinned the format in the prompt and wrote a parser that tolerates drift, so a slightly off response still produces a verdict." },
+      { title: "what i learned", body: "in a sprint, scope is the product. i shipped one path, screenshot → text → verdict, and made it work every time in the demo. next time i’d ask the model for json and validate it against a schema instead of parsing free text with regex." },
+    ],
+    links: [{ label: "code", href: "https://github.com/ChetanGorantla/redact" }],
+    ring: { pos: "25% 80%", gap: 9 },
+  },
+  coffeechat: {
+    badge: "3rd place · palantir hackathon",
+    title: "coffeechat",
+    lede: "joining a student org means digging through websites, flyers and application essays. coffeechat turns an org’s raw web pages and flyers into a rag knowledge base, then uses it to help prospective members write applications, answer their questions and get invited to new events.",
+    meta: [
+      { key: "when", value: "sept 2025" },
+      { key: "event", value: "palantir hackathon" },
+      { key: "sources", value: "org websites · event flyers" },
+      { key: "stack", value: "python · palantir foundry · firecrawl · next.js · supabase" },
+    ],
+    steps: [
+      { title: "scrape", body: "firecrawl scrapes specific org websites, and event flyers are uploaded as images. both land as raw files in foundry datasets." },
+      { title: "partition", body: "a foundry pipeline uses nlp to split the raw text into 4 tables: q&a, summaries, general info and events. text extracted from flyers feeds the same events table." },
+      { title: "answer", body: "foundry’s ontology over those tables backs a q&a chatbot and an essay builder that drafts and revises applications around what the org says it values." },
+      { title: "notify", body: "a batch-scheduled job watches the events table and sends google calendar invites to prospective members whenever a new event is posted." },
+    ],
+    notes: [
+      { title: "the hard part", body: "foundry builds are asynchronous. uploading a file doesn’t say when its rows are ready, so the backend triggers the build schedule, then polls the output tables until rows tagged with that exact file or flyer appear, with a timeout so one stuck build can’t hang a request." },
+      { title: "what i learned", body: "partition before you retrieve. splitting raw text into typed tables up front meant the chatbot, essay reviser and notifier each read only the table they needed, instead of searching one pile of scraped text. next time i’d make ingestion event-driven, so new events reach members without waiting on a batch." },
+    ],
+    links: [
+      { label: "watch the demo", href: "https://www.loom.com/share/3f7c6a7f54494bf59201831ee79d16d9?sid=9997db3f-31f3-42f5-b532-cdbc228d69b8" },
+      { label: "code", href: "https://github.com/ChetanGorantla/CoffeeChat" },
+    ],
+    ring: { pos: "50% 50%", gap: 16 },
   },
   detectfx: {
     badge: "solo project",
@@ -270,7 +457,7 @@ export const caseStudies: Record<string, CaseStudy> = {
       { title: "serve", body: "a fastapi backend runs the whole pipeline inside a single 512 mb heroku dyno." },
     ],
     notes: [
-      { title: "the hard part", body: "512 mb. inference had to fit in a 512 mb heroku dyno, so i profiled memory one stage at a time. one early find: the [[47 mb classifier]] was being loaded from disk on every request." },
+      { title: "the hard part", body: "inference had to fit in a 512 mb heroku dyno, which got bloated quickly when working with audio libraries. to address this, i profiled memory one stage at a time using a watchdog. one early find: the 47 mb classifier was being loaded from disk on every request - so i cached it in memory." },
       { title: "what i learned", body: "measure first, then fix. my deploy-day commits were mostly guesses until i logged memory after every stage. next time i’d index features by name: the rules read the feature vector by position, and the rule labeled “rms” actually reads spectral rolloff." },
     ],
     links: [{ label: "code", href: "https://github.com/ChetanGorantla/DetectFX" }],
@@ -358,7 +545,7 @@ export const caseStudies: Record<string, CaseStudy> = {
       { key: "stack", value: "python · gcp · computer vision · gemini" },
     ],
     steps: [
-      { title: "shelves", body: "out-of-stock shelves hurt store efficiency and sell rate. we find high-risk shelves, derive fullness scores and track the trend over time." },
+      { title: "shelves", body: "out-of-stock shelves hurt store efficiency and sell rate. we find high-risk shelves, derive fullness scores and track the trend over time via a Python script serving BigQuery." },
       { title: "skimmers", body: "skimmers target ebt cardholders, who get less protection than credit card customers. two-pass object detection first locates the pinpad, then checks it for telltale characteristics." },
       { title: "verify", body: "both are checked against hand-labeled data for accuracy." },
     ],
@@ -386,7 +573,7 @@ export const caseStudies: Record<string, CaseStudy> = {
       { title: "match", body: "each transaction is matched to an ad impression within a [[2-minute window]]." },
     ],
     notes: [
-      { title: "the hard part", body: "two inputs i couldn’t take at face value. speech is untrusted input: transcripts end up inside a prompt, so extraction had to resist prompt injection. and being close isn’t interacting: proximity scoring had to be calibrated before it could verify a real interaction." },
+      { title: "the hard part", body: "input and output validation is crucial. speech is untrusted input: transcripts end up inside a prompt, so extraction had to resist prompt injection. and being close isn’t interacting: proximity scoring had to be calibrated before it could verify a real interaction." },
       { title: "what i learned", body: "splitting work between hardware and software is a memory-versus-compute tradeoff. the raspberry pi’s memory limits led me to keep the hardware light and move accuracy-critical inference to the backend. next, i’d field-test it to see how cost scales in production." },
     ],
     links: [],
