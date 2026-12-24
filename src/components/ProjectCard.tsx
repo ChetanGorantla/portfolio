@@ -39,7 +39,7 @@ export function ProjectCard({ project }: { project: Project }) {
             </Link>
           )}
           {project.code && (
-            <a href={project.code} className={raised}>
+            <a href={project.code} target="_blank" rel="noopener noreferrer" className={raised}>
               {ui.code} <span aria-hidden="true">↗</span>
             </a>
           )}

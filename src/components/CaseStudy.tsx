@@ -56,7 +56,7 @@ export function CaseStudy({ study, back }: { study: CaseStudyData; back: string 
       {study.links.length > 0 && (
         <div className="flex gap-4 font-mono text-small">
           {study.links.map((link) => (
-            <a key={link.href} href={link.href}>
+            <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer">
               {link.label} <span aria-hidden="true">↗</span>
             </a>
           ))}
